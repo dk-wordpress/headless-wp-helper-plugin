@@ -48,6 +48,14 @@
 		color: #b32d2e;
 	}
 
+	.headless-secret-row {
+		width: 100%;
+
+		.components-base-control__help {
+			margin: 8px 0 0;
+		}
+	}
+
 	.headless-secret {
 		flex: 1;
 

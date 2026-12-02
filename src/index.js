@@ -356,27 +356,31 @@ const SettingsPage = () => {
 						setModule={ setModule }
 					/>
 					<PanelRow>
-						<Flex align="flex-end" gap={ 2 }>
-							<TextControl
-								label={ __( 'Webhook secret', 'dk-headless' ) }
-								help={
-									secretLocked
-										? __( 'Set by HEADLESS_REVALIDATE_SECRET in wp-config.php.', 'dk-headless' )
-										: __( 'Put the same value into REVALIDATE_SECRET of the frontend (.env).', 'dk-headless' )
-								}
-								value={ secretLocked ? '••••••••' : settings.revalidateSecret }
-								disabled={ secretLocked }
-								onChange={ ( v ) => update( 'revalidateSecret', v ) }
-								className="headless-secret"
-								__next40pxDefaultSize
-								__nextHasNoMarginBottom
-							/>
-							{ ! secretLocked && (
-								<Button variant="secondary" onClick={ () => update( 'revalidateSecret', generateSecret() ) } __next40pxDefaultSize>
-									{ __( 'Generate', 'dk-headless' ) }
-								</Button>
-							) }
-						</Flex>
+						{ /* Подсказка — отдельно под рядом: иначе align="flex-end" опускает кнопку до низа подсказки.
+						     Help goes below the row: otherwise align="flex-end" drops the button to the bottom of the help text. */ }
+						<div className="headless-secret-row">
+							<Flex align="flex-end" gap={ 2 }>
+								<TextControl
+									label={ __( 'Webhook secret', 'dk-headless' ) }
+									value={ secretLocked ? '••••••••' : settings.revalidateSecret }
+									disabled={ secretLocked }
+									onChange={ ( v ) => update( 'revalidateSecret', v ) }
+									className="headless-secret"
+									__next40pxDefaultSize
+									__nextHasNoMarginBottom
+								/>
+								{ ! secretLocked && (
+									<Button variant="secondary" onClick={ () => update( 'revalidateSecret', generateSecret() ) } __next40pxDefaultSize>
+										{ __( 'Generate', 'dk-headless' ) }
+									</Button>
+								) }
+							</Flex>
+							<p className="components-base-control__help">
+								{ secretLocked
+									? __( 'Set by HEADLESS_REVALIDATE_SECRET in wp-config.php.', 'dk-headless' )
+									: __( 'Put the same value into REVALIDATE_SECRET of the frontend (.env).', 'dk-headless' ) }
+							</p>
+						</div>
 					</PanelRow>
 					<RevalidateTools enabled={ !! page.modules?.revalidate?.active } />
 				</PanelBody>

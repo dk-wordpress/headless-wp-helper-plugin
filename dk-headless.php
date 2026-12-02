@@ -3,7 +3,7 @@
 	Plugin Name:       Headless
 	Plugin URI:        https://github.com/dk-wordpress?tab=repositories
 	Description:       Turns WordPress into a headless CMS for a Next.js frontend: closes the public frontend, protects the REST API, adds REST/GraphQL endpoints (menus, reading settings, comments, WooCommerce checkout and My Account, Gravity Forms) and revalidates the frontend cache on every change. Each part can be switched on or off in Settings → Headless.
-	Version:           1.0.0
+	Version:           1.0.1
 	Requires at least: 6.4
 	Requires PHP:      7.4
 	WC requires at least: 8.0
@@ -20,7 +20,7 @@
 // Если файл открыли напрямую (не через WordPress) — выходим.
 defined( 'ABSPATH' ) || exit;
 
-define( 'HEADLESS_VERSION', '1.0.0' );
+define( 'HEADLESS_VERSION', '1.0.1' );
 define( 'HEADLESS_FILE', __FILE__ );
 define( 'HEADLESS_PATH', trailingslashit( plugin_dir_path( HEADLESS_FILE ) ) );
 define( 'HEADLESS_URL', plugins_url( '/', HEADLESS_FILE ) );

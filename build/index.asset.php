@@ -9,5 +9,5 @@
 		'wp-i18n',
 		'wp-notices'
 	),
-	'version' => 'ae306ae1e605063cb350'
+	'version' => '963d55b7c151f9c2c3c9'
 );

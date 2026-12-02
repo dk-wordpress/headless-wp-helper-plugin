@@ -4,7 +4,7 @@ Tags: headless, nextjs, rest api, woocommerce, gravity forms
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,9 @@ Constants for wp-config.php (override the settings): HEADLESS_FRONTEND_URL, HEAD
 The settings page is built with @wordpress/scripts: `npm install && npm run build` (output in build/).
 
 == Changelog ==
+
+= 1.0.1 =
+* Settings page: the "Generate" button sits next to the webhook secret field again.
 
 = 1.0.0 =
 * Replaces the headless-* mu-plugins and the Headless theme: works with any theme.
