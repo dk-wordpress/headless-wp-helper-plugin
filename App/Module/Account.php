@@ -99,10 +99,32 @@ class Account extends Module {
 		return $resolved ? $resolved : $user_id;
 	}
 
+	/**
+	 * Is this request a Store API REST call? Only the PATH counts (or ?rest_route= with plain permalinks):
+	 * earlier the whole URI was searched, so "/wp-json/wp/v2/users/me?x=/wc/store/" also logged the customer in
+	 * on any route. determine_current_user runs before REST_REQUEST is defined, so we check the URL itself.
+	 *
+	 * Это запрос к Store API? Учитываем только ПУТЬ (или ?rest_route= при «простых» ссылках):
+	 * раньше искали по всему URI, и "/wp-json/wp/v2/users/me?x=/wc/store/" тоже входил от имени покупателя
+	 * на любом маршруте. determine_current_user срабатывает раньше, чем определён REST_REQUEST, поэтому смотрим на сам URL.
+	 *
+	 * @param string $uri    REQUEST_URI.
+	 * @param string $prefix REST prefix (rest_get_url_prefix(), usually "wp-json").
+	 */
+	public static function is_store_api_uri( string $uri, string $prefix ): bool {
+		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		if ( false !== strpos( $path, '/' . trim( $prefix, '/' ) . '/wc/store/' ) ) {
+			return true;
+		}
+		$query = (string) wp_parse_url( $uri, PHP_URL_QUERY );
+		parse_str( $query, $args );
+		return isset( $args['rest_route'] ) && is_string( $args['rest_route'] ) && 0 === strpos( $args['rest_route'], '/wc/store/' );
+	}
+
 	/** Customer id for a Store API request with X-Customer-Token, or 0. / Id покупателя для запроса Store API с X-Customer-Token, или 0. */
 	private function customer_from_store_request(): int {
 		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		if ( false === strpos( $uri, '/wc/store/' ) ) {
+		if ( ! self::is_store_api_uri( $uri, rest_get_url_prefix() ) ) {
 			return 0;
 		}
 		$raw   = isset( $_SERVER['HTTP_X_CUSTOMER_TOKEN'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_CUSTOMER_TOKEN'] ) ) : '';

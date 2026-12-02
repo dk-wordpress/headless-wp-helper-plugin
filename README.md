@@ -89,6 +89,7 @@ Constants win over the values saved in the settings page — handy for secrets a
 define( 'HEADLESS_FRONTEND_URL', 'https://your-next-site.com' );
 define( 'HEADLESS_REVALIDATE_SECRET', 'long-random-string' );   // = REVALIDATE_SECRET on the frontend
 define( 'HEADLESS_API_USER', 'apiuser' );                       // Frontend API user login
+define( 'HEADLESS_STAFF_SECRET', 'another-long-random-string' ); // Optional: admin-bar secret (= STAFF_TOKEN_SECRET)
 ```
 
 ## REST endpoints

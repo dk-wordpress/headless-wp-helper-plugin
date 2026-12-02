@@ -17,6 +17,27 @@ class Auth {
 	/** Failed logins per IP+login before a pause. / Неудачных входов на IP+логин до паузы. */
 	const IP_MAX = 5;
 
+	/**
+	 * Is this login attempt stopped? A hard per-account lock would let anyone lock a customer out by
+	 * typing 10 wrong passwords for their email. So: an IP that failed for this login stops after IP_MAX;
+	 * once the account has ACCOUNT_MAX failures, any IP that already failed for it stops at once,
+	 * but a fresh IP (the owner) still gets in; only ACCOUNT_HARD_MAX stops everyone.
+	 *
+	 * Остановлена ли попытка? Жёсткая блокировка аккаунта позволяла бы любому заблокировать покупателя,
+	 * введя 10 неверных паролей к его email. Поэтому: IP, ошибавшийся на этом логине, — стоп после IP_MAX;
+	 * когда у аккаунта ACCOUNT_MAX неудач, любой уже ошибавшийся на нём IP — стоп сразу,
+	 * а новый IP (владелец) войти может; всех останавливает только ACCOUNT_HARD_MAX.
+	 *
+	 * @param int $ip_fails      Failures of this IP for this login. / Неудачи этого IP на этом логине.
+	 * @param int $account_fails Failures for the account from any IP. / Неудачи аккаунта с любых IP.
+	 */
+	public static function locked( int $ip_fails, int $account_fails ): bool {
+		if ( $ip_fails >= self::IP_MAX || $account_fails >= CustomerSession::ACCOUNT_HARD_MAX ) {
+			return true;
+		}
+		return $account_fails >= CustomerSession::ACCOUNT_MAX && $ip_fails > 0;
+	}
+
 	private function client_ip( \WP_REST_Request $request ): string {
 		$ip = (string) $request->get_param( 'ip' ); // forwarded by the frontend server / передан сервером фронтенда
 		if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
@@ -57,7 +78,7 @@ class Auth {
 		// Key from the resolved login: email and username share one counter.
 		// Ключ — по итоговому логину: email и имя пользователя делят один счётчик.
 		$acct_key = CustomerSession::account_key( $login );
-		if ( RateLimiter::blocked( $rate_key, self::IP_MAX ) || RateLimiter::blocked( $acct_key, CustomerSession::ACCOUNT_MAX ) ) {
+		if ( self::locked( RateLimiter::count( $rate_key ), RateLimiter::count( $acct_key ) ) ) {
 			return new \WP_Error( 'headless_too_many', __( 'Too many failed login attempts. Please try again in 15 minutes.', 'dk-headless' ), array( 'status' => 429 ) );
 		}
 		$user = wp_authenticate( $login, $password ); // runs all auth filters (2FA/limit-login plugins etc.) / прогоняет все фильтры авторизации (плагины 2FA/limit-login и т.д.)
@@ -166,6 +187,9 @@ class Auth {
 			return new \WP_Error( 'headless_weak_password', __( 'Password must be at least 8 characters.', 'dk-headless' ), array( 'status' => 400 ) );
 		}
 		reset_password( $user, $password ); // also logs out all other sessions / также завершает все остальные сессии
+		// Владелец подтвердил почту — снимаем счётчики неудач. / The owner proved the mailbox — clear the failure counters.
+		RateLimiter::clear( CustomerSession::account_key( $user->user_login ) );
+		RateLimiter::clear( CustomerSession::account_key( $user->user_login ) . '_cur' );
 		return rest_ensure_response( array( 'ok' => true ) );
 	}
 }

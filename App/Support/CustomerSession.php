@@ -14,8 +14,15 @@ defined( 'ABSPATH' ) || exit;
 final class CustomerSession {
 
 	/** Failed logins per account before a 15-minute pause. / Неудачных входов на аккаунт до паузы в 15 минут. */
+	/**
+	 * Failures per account after which only IPs that already failed for it are stopped
+	 * (a fresh IP — the real owner — can still log in). / Неудач на аккаунт, после которых останавливаем
+	 * только IP, уже ошибавшиеся на нём (с нового IP — у владельца — войти можно).
+	 */
 	const ACCOUNT_MAX = 10;
-	const WINDOW      = 15 * MINUTE_IN_SECONDS;
+	/** Hard stop per account for any IP: only a large distributed attack reaches it. / Жёсткий стоп на аккаунт для любого IP: его достигает только большая распределённая атака. */
+	const ACCOUNT_HARD_MAX = 100;
+	const WINDOW           = 15 * MINUTE_IN_SECONDS;
 
 	/**
 	 * Customers resolved by permission_callback, per request object. / Покупатели, найденные в permission_callback, по объекту запроса.
@@ -101,7 +108,11 @@ final class CustomerSession {
 	 * подбирать пароль здесь без ограничений не выйдет.
 	 */
 	public static function current_password_ok( \WP_User $user, string $current ): bool {
-		$key = self::account_key( $user->user_login );
+		// Отдельный счётчик: его крутит только сам вошедший покупатель, а не чужие попытки входа —
+		// иначе злоумышленник, заблокировав вход, заблокировал бы и смену пароля.
+		// A separate counter: only the logged-in customer drives it, not other people's login attempts —
+		// otherwise an attacker who locked the login would also lock the password change.
+		$key = self::account_key( $user->user_login ) . '_cur';
 		if ( RateLimiter::blocked( $key, self::ACCOUNT_MAX ) ) {
 			return false;
 		}

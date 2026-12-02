@@ -4,7 +4,7 @@ Tags: headless, nextjs, rest api, woocommerce, gravity forms
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,11 @@ Constants for wp-config.php (override the settings): HEADLESS_FRONTEND_URL, HEAD
 The settings page is built with @wordpress/scripts: `npm install && npm run build` (output in build/).
 
 == Changelog ==
+
+= 1.0.2 =
+* Security: the customer token logs in only on Store API routes (the query string no longer counts).
+* Security: failed logins can no longer lock the owner out — only IPs that already failed are stopped; a password reset clears the counters.
+* Admin bar token lives 2 hours; optional HEADLESS_STAFF_SECRET.
 
 = 1.0.1 =
 * Settings page: the "Generate" button sits next to the webhook secret field again.

@@ -23,17 +23,30 @@ defined( 'ABSPATH' ) || exit;
  */
 final class StaffToken {
 
-	/** Lifetime: one working day. / Время жизни: рабочий день. */
-	const TTL = 12 * HOUR_IN_SECONDS;
+	/**
+	 * Lifetime: 2 hours — the token travels in a URL (access logs, history), so keep it short;
+	 * the editor gets a fresh one with every "Visit Site" click.
+	 * Время жизни: 2 часа — токен идёт в URL (логи доступа, история), поэтому короткий;
+	 * новый редактор получает при каждом клике «Перейти на сайт».
+	 */
+	const TTL = 2 * HOUR_IN_SECONDS;
 
 	/** Who gets the bar: editors and up (anyone who can edit others' posts) + shop managers. / Кому бар: редактор и выше + менеджер магазина. */
 	public static function eligible( \WP_User $user ): bool {
 		return user_can( $user, 'edit_others_posts' ) || user_can( $user, 'manage_woocommerce' );
 	}
 
-	/** Key for this purpose only (not the webhook secret itself). / Ключ только для этой цели (не сам секрет вебхука). */
+	/**
+	 * Key for this purpose only. Best: its own secret HEADLESS_STAFF_SECRET in wp-config.php (= STAFF_TOKEN_SECRET
+	 * on the frontend) — then leaking the webhook secret doesn't allow forging the bar. Without it — derived
+	 * from the webhook secret (works out of the box).
+	 * Ключ только для этой цели. Лучше — свой секрет HEADLESS_STAFF_SECRET в wp-config.php (= STAFF_TOKEN_SECRET
+	 * на фронте): тогда утечка секрета вебхука не позволит подделать бар. Без него — выводится из секрета вебхука.
+	 */
 	private static function key(): string {
-		$secret = headless()->settings->revalidate_secret();
+		$secret = defined( 'HEADLESS_STAFF_SECRET' ) && '' !== (string) HEADLESS_STAFF_SECRET
+			? (string) HEADLESS_STAFF_SECRET
+			: headless()->settings->revalidate_secret();
 		return '' === $secret ? '' : hash_hmac( 'sha256', 'headless-staff-bar', $secret );
 	}
 
