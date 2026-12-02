@@ -1,0 +1,67 @@
+#headless-settings {
+	max-width: 800px;
+
+	h1 {
+		padding-bottom: 4px;
+	}
+
+	.headless-intro {
+		margin: 0 0 16px;
+	}
+
+	.components-notice {
+		margin: 0;
+
+		&__content {
+			margin: 0;
+		}
+	}
+
+	.components-notice-list {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		margin-bottom: 16px;
+	}
+
+	.components-panel {
+		margin-bottom: 16px;
+	}
+
+	// Each toggle / field takes the full row (PanelRow is a flex row by default).
+	// Каждый переключатель / поле занимает всю строку (PanelRow по умолчанию — flex-строка).
+	.components-panel__row {
+		display: block;
+		margin-top: 16px;
+
+		> .components-base-control,
+		> .components-flex {
+			width: 100%;
+		}
+	}
+
+	.components-panel__body > p {
+		margin: 12px 0 0;
+	}
+
+	.headless-module__missing {
+		color: #b32d2e;
+	}
+
+	.headless-secret {
+		flex: 1;
+
+		input {
+			font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		}
+	}
+
+	.headless-last {
+		margin-top: 12px;
+		word-break: break-word;
+	}
+
+	.headless-save {
+		margin-bottom: 24px;
+	}
+}

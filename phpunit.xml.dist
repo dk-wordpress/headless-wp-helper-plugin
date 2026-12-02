@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+  PHPUnit плагина. Два набора:
+  - unit — без WordPress (Brain Monkey подменяет функции WP): быстрые, работают где угодно, в т.ч. в CI;
+  - integration — с настоящим WordPress (WP_LOAD_PATH → wp-load.php локального сайта): матрица прав REST.
+  The plugin's PHPUnit. Two suites:
+  - unit — without WordPress (Brain Monkey stubs WP functions): fast, run anywhere, CI included;
+  - integration — with a real WordPress (WP_LOAD_PATH → the local site's wp-load.php): the REST permission matrix.
+  Запуск / Run: composer test | composer test:integration
+-->
+<phpunit
+	bootstrap="tests/bootstrap.php"
+	colors="true"
+	beStrictAboutOutputDuringTests="true"
+	convertDeprecationsToExceptions="false"
+>
+	<testsuites>
+		<testsuite name="unit">
+			<directory suffix="Test.php">tests/Unit</directory>
+		</testsuite>
+		<testsuite name="integration">
+			<directory suffix="Test.php">tests/Integration</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

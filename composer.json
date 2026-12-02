@@ -1,0 +1,24 @@
+{
+  "name": "dk-wordpress/dk-headless",
+  "description": "Headless WordPress plugin for a Next.js frontend — dev tooling (tests, coding standards).",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require-dev": {
+    "phpunit/phpunit": "^9.6",
+    "brain/monkey": "^2.6",
+    "yoast/phpunit-polyfills": "^2.0",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "autoload-dev": {
+    "psr-4": { "Headless\\Tests\\": "tests/" }
+  },
+  "scripts": {
+    "test": "phpunit --testsuite unit",
+    "test:integration": "phpunit --testsuite integration",
+    "lint": "phpcs"
+  },
+  "config": {
+    "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": true },
+    "platform": { "php": "7.4.33" }
+  }
+}

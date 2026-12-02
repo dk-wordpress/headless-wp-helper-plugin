@@ -1,0 +1,26 @@
+# CI плагина: стиль (WPCS) и юнит-тесты (Brain Monkey, без WordPress) на PHP 7.4 и 8.3.
+# Интеграционные тесты (матрица прав REST) — локально против сайта или в ночном CI приложения.
+# Plugin CI: style (WPCS) and unit tests (Brain Monkey, no WordPress) on PHP 7.4 and 8.3.
+# Integration tests (REST permission matrix) run locally against a site or in the app's nightly CI.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["7.4", "8.3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+      - run: composer install --no-progress --no-interaction
+      - run: composer lint
+      - run: composer test

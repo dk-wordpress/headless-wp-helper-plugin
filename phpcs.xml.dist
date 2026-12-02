@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!--
+  PHPCS: стандарт WordPress (WPCS 3) — включая все правила безопасности (экранирование, nonce, санитизация).
+  Исключения осознанные:
+  - имена файлов в стиле PSR-4 (App/Module/Account.php), как в stop-search-spam, а не class-account.php;
+  - обязательные PHPDoc на каждую функцию/файл — комментарии у нас учебные, двуязычные, по делу.
+  PHPCS: the WordPress standard (WPCS 3) — including all security rules (escaping, nonces, sanitizing).
+  Deliberate exclusions:
+  - PSR-4 file names (App/Module/Account.php), as in stop-search-spam, not class-account.php;
+  - mandatory PHPDoc on every function/file — our comments are educational, bilingual and to the point.
+  Запуск / Run: vendor/bin/phpcs   (в папке плагина / in the plugin folder)
+-->
+<ruleset name="dk-headless">
+	<file>.</file>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/build/*</exclude-pattern>
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="6.5"/>
+	<config name="testVersion" value="7.4-"/>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.Files.FileName"/>
+		<exclude name="Squiz.Commenting.FunctionComment"/>
+		<exclude name="Squiz.Commenting.FileComment"/>
+		<exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
+		<exclude name="Generic.Commenting.DocComment.MissingShort"/>
+		<exclude name="Generic.Commenting.DocComment.ShortNotCapital"/>
+	</rule>
+
+	<!-- Права WooCommerce — не из ядра WP. / WooCommerce capabilities aren't from WP core. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_woocommerce"/>
+				<element value="edit_others_products"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="dk-headless"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Тесты: CLI-код, не плагин — без требований к docblock классов и правил ввода/файлов WP. / Tests: CLI code, not the plugin. -->
+	<rule ref="Squiz.Commenting.ClassComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.VariableComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Files.SeparateFunctionsFromOO">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+</ruleset>

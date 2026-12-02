@@ -1,0 +1,12 @@
+{
+	"name": "dk-headless",
+	"private": true,
+	"description": "Settings page of the Headless WordPress plugin",
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	},
+	"scripts": {
+		"build": "wp-scripts build",
+		"start": "wp-scripts start"
+	}
+}
