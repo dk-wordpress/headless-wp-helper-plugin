@@ -97,6 +97,60 @@ class Revalidate extends Module {
 		'woocommerce_placeholder_image',
 	);
 
+	/**
+	 * Yoast options that change the frontend (titles, descriptions, schema, social). Other wpseo* options
+	 * (wpseo_ms, tracking, premium, integrations) are housekeeping — they used to drop the whole site.
+	 *
+	 * Опции Yoast, меняющие фронт (заголовки, описания, schema, соцсети). Прочие wpseo* (wpseo_ms, трекинг,
+	 * premium, интеграции) — служебные, а раньше сбрасывали весь сайт.
+	 */
+	const YOAST_OPTIONS = array( 'wpseo_titles', 'wpseo_social' );
+
+	/**
+	 * Keys of the main `wpseo` option the frontend depends on. Yoast writes this option by itself all the time
+	 * (indexing state, last_known_*, notices, integration tokens, onboarding) — any such write used to send
+	 * the `wp` tag, i.e. "the whole site is stale".
+	 *
+	 * Ключи основной опции `wpseo`, от которых зависит фронт. Yoast сам постоянно пишет в эту опцию
+	 * (состояние индексации, last_known_*, уведомления, токены интеграций, онбординг) — и каждая такая запись
+	 * отправляла тег `wp`, то есть «весь сайт устарел».
+	 */
+	const YOAST_FRONTEND_KEYS = array(
+		'enable_xml_sitemap',
+		'enable_schema',
+		'enable_llms_txt',
+		'enable_headless_rest_endpoints',
+		'baiduverify',
+		'googleverify',
+		'msverify',
+		'yandexverify',
+		'ahrefsverify',
+		'deny_search_crawling',
+		'deny_wp_json_crawling',
+		'deny_adsbot_crawling',
+		'deny_ccbot_crawling',
+		'deny_google_extended_crawling',
+		'deny_gptbot_crawling',
+	);
+
+	/**
+	 * Did a frontend-relevant key of the `wpseo` option change?
+	 * Изменился ли ключ опции `wpseo`, важный для фронта?
+	 *
+	 * @param mixed $old_value
+	 * @param mixed $value
+	 */
+	public static function yoast_frontend_changed( $old_value, $value ): bool {
+		$old_value = is_array( $old_value ) ? $old_value : array();
+		$value     = is_array( $value ) ? $value : array();
+		foreach ( self::YOAST_FRONTEND_KEYS as $key ) {
+			if ( ( $old_value[ $key ] ?? null ) !== ( $value[ $key ] ?? null ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	const SITE_OPTIONS = array(
 		'blogname',
 		'disable_comments_options', // Disable Comments plugin / плагин Disable Comments
@@ -179,8 +233,10 @@ class Revalidate extends Module {
 
 		// Settings (Reading, Discussion, Permalinks, General, WooCommerce, Yoast, ACF options).
 		// Настройки (Чтение, Обсуждение, Постоянные ссылки, Общие, WooCommerce, Yoast, опции ACF).
-		add_action( 'updated_option', array( $this, 'on_option' ), 10, 1 );
-		add_action( 'added_option', array( $this, 'on_option' ), 10, 1 );
+		// updated_option( $option, $old, $new ), added_option( $option, $new ) — значения нужны для опции Yoast `wpseo`.
+		// updated_option( $option, $old, $new ), added_option( $option, $new ) — the values are needed for Yoast's `wpseo` option.
+		add_action( 'updated_option', array( $this, 'on_option' ), 10, 3 );
+		add_action( 'added_option', array( $this, 'on_added_option' ), 10, 2 );
 
 		// Comments and product reviews.
 		// Комментарии и отзывы о товарах.
@@ -305,8 +361,21 @@ class Revalidate extends Module {
 		$this->add( array( 'wp-menus' ), "menu #{$menu_id}" );
 	}
 
-	public function on_option( string $option ): void {
-		if ( in_array( $option, self::SITE_OPTIONS, true ) || 0 === strpos( $option, 'wpseo' ) ) {
+	/** @param mixed $value */
+	public function on_added_option( string $option, $value = null ): void {
+		$this->on_option( $option, array(), $value );
+	}
+
+	/**
+	 * @param mixed $old_value
+	 * @param mixed $value
+	 */
+	public function on_option( string $option, $old_value = null, $value = null ): void {
+		if ( 'wpseo' === $option ) {
+			if ( self::yoast_frontend_changed( $old_value, $value ) ) {
+				$this->add( array( 'wp' ), 'option wpseo' );
+			}
+		} elseif ( in_array( $option, self::SITE_OPTIONS, true ) || in_array( $option, self::YOAST_OPTIONS, true ) ) {
 			$this->add( array( 'wp' ), "option {$option}" );
 		} elseif ( 0 === strpos( $option, 'theme_mods_' ) ) {
 			$this->add( array( 'wp-menus' ), 'menu locations' ); // nav_menu_locations live in theme mods / nav_menu_locations хранятся в theme mods
