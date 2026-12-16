@@ -106,4 +106,33 @@ class RevalidateTest extends TestCase {
 		$m->on_option( 'theme_mods_twentytwenty' );
 		$this->assertSame( array( 'wp', 'wp-menus' ), $this->tags( $m ) );
 	}
+
+	public function test_yoast_housekeeping_does_not_flush_the_site(): void {
+		$m = new Revalidate();
+		// Yoast writes indexing state and notices into `wpseo` by itself.
+		// Yoast сам пишет в `wpseo` состояние индексации и уведомления.
+		$m->on_option(
+			'wpseo',
+			array(
+				'indexables_indexing_completed' => false,
+				'enable_xml_sitemap'            => true,
+			),
+			array(
+				'indexables_indexing_completed' => true,
+				'enable_xml_sitemap'            => true,
+			)
+		);
+		$m->on_option( 'wpseo_ms' );
+		$m->on_option( 'wpseo_tracking_last_request' );
+		$this->assertSame( array(), $this->tags( $m ) );
+
+		$m->on_option( 'wpseo', array( 'enable_xml_sitemap' => true ), array( 'enable_xml_sitemap' => false ) );
+		$this->assertSame( array( 'wp' ), $this->tags( $m ) );
+	}
+
+	public function test_yoast_titles_flush_the_site(): void {
+		$m = new Revalidate();
+		$m->on_option( 'wpseo_titles' );
+		$this->assertSame( array( 'wp' ), $this->tags( $m ) );
+	}
 }
